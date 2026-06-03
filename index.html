@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ADMIN</title>
+
+<style>
+body{
+margin:0;
+background:#111;
+font-family:Tahoma;
+padding:20px;
+color:white;
+}
+
+.box{
+max-width:450px;
+margin:auto;
+background:#1d1d1d;
+padding:20px;
+border-radius:25px;
+box-shadow:0 0 20px black;
+}
+
+h1{
+text-align:center;
+color:#00ff99;
+}
+
+input{
+width:100%;
+padding:15px;
+margin-top:15px;
+border:none;
+border-radius:15px;
+background:#2c2c2c;
+color:white;
+font-size:16px;
+box-sizing:border-box;
+}
+
+button{
+width:100%;
+padding:15px;
+margin-top:15px;
+border:none;
+border-radius:15px;
+font-size:18px;
+font-weight:bold;
+cursor:pointer;
+}
+
+.play{
+background:green;
+color:white;
+}
+
+.stop{
+background:red;
+color:white;
+}
+
+img{
+width:120px;
+height:120px;
+border-radius:20px;
+object-fit:cover;
+display:block;
+margin:auto;
+margin-top:20px;
+background:white;
+}
+
+.online{
+margin-top:20px;
+background:#222;
+padding:15px;
+border-radius:15px;
+text-align:center;
+font-size:22px;
+font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+
+<h1>🎬 لوحة الأدمن</h1>
+
+<input type="file" id="logoFile" accept="image/*">
+<img id="preview" hidden>
+
+<input type="text" id="liveInput" placeholder="حط رابط البث هنا">
+
+<button class="play" onclick="startLive()">
+تشغيل القناة
+</button>
+
+<button class="stop" onclick="stopLive()">
+إيقاف القناة
+</button>
+
+<div class="online">
+👀 المشاهدين:
+<span id="views">0</span>
+</div>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+<script>
+
+const firebaseConfig = {
+apiKey: "AIzaSyAUc2cH9gVE7RECiW19XQXjNZQxVH96sFE",
+authDomain: "zezo-59a8d.firebaseapp.com",
+databaseURL: "https://zezo-59a8d-default-rtdb.firebaseio.com",
+projectId: "zezo-59a8d",
+storageBucket: "zezo-59a8d.appspot.com",
+messagingSenderId: "49183098248",
+appId: "1:49183098248:web:37e3fb16744042a1bb263d"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+let logoBase64 = "";
+
+/* رفع اللوجو */
+document.getElementById("logoFile").addEventListener("change", function(e){
+
+const file = e.target.files[0];
+const reader = new FileReader();
+
+reader.onload = function(){
+logoBase64 = reader.result;
+document.getElementById("preview").src = logoBase64;
+document.getElementById("preview").hidden = false;
+};
+
+reader.readAsDataURL(file);
+
+});
+
+/* تشغيل */
+function startLive(){
+
+const liveURL = document.getElementById("liveInput").value;
+
+db.ref("kids-tv").set({
+status:true,
+logo:logoBase64,
+url:liveURL
+});
+
+alert("✅ تم تشغيل القناة");
+
+}
+
+/* إيقاف */
+function stopLive(){
+
+db.ref("kids-tv").set({
+status:false
+});
+
+alert("📺 تم إيقاف القناة");
+
+}
+
+/* المشاهدين */
+db.ref("watching").on("value",(snap)=>{
+document.getElementById("views").innerText = snap.numChildren();
+});
+
+</script>
+
+</body>
+</html>
